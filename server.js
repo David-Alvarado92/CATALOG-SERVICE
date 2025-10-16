@@ -1,21 +1,17 @@
 const express = require('express');
 const mongoose = require('mongoose');
-const dotenv = require('dotenv');
-const catalogRoutes = require('./routes/catalog');
+require('dotenv').config();
 
-dotenv.config();
 const app = express();
-
 app.use(express.json());
+
+const catalogRoutes = require('./routes/catalog');
 app.use('/api/catalog', catalogRoutes);
 
-mongoose.connect(process.env.MONGO_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-}).then(() => {
-  app.listen(process.env.PORT, () => {
-    console.log(`Catalog service running on port ${process.env.PORT}`);
-  });
-}).catch(err => {
-  console.error('MongoDB connection failed:', err.message);
-});
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => {
+    app.listen(process.env.PORT || 4000, () => {
+      console.log(`Catalog Service on :${process.env.PORT || 4000}`);
+    });
+  })
+  .catch(err => console.error('Mongo error:', err));
